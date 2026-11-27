@@ -18,7 +18,7 @@ MONGODB_URI=
 SESSION_SECRET=
 ADMIN_EMAIL=cccasper77@gmail.com
 BASE_URL=
-ZSEND_API_KEY=
+RESEND_API_KEY=
 ZSEND_FROM=noreply@casper77chen.com
 GOOGLE_MAPS_API_KEY=
 FINANCE_EMAIL=
@@ -31,12 +31,16 @@ PORT=3000
 - **manager**: Dashboard, approve mileage claims, view all reps
 - **sales**: Weekly calendar, visit logs, mileage claims
 
-## Zeabur Deployment
-- Project ID: 6a07db626edbb9ee6c70b997
-- Service ID: 6a07db7bd64413c4c61e5869
-- Environment ID: 6a07db62e5ed304c1d8511ca
-- Server: MedTech (Linode Tokyo)
-- Dashboard: https://zeabur.com/projects/6a07db626edbb9ee6c70b997
+## Railway Deployment（2026-11-27 從 Zeabur 搬來）
+- 正式網址：https://sales-buddy.casper77chen.com（舊 sales-buddy.zeabur.app 308 轉址）
+- Railway 專案 sales（6a847a27-8b3a-478a-a0d0-4048df805dcf）、環境 production（fad96809-e4ca-4f8f-b7ad-c554be9db4d7）
+- 服務 sales-buddy（3ea6ad2f-03fe-4e01-868d-ec9c796c2d7a）＋MongoDB（43ce776c-3714-408d-8593-66c7f2bb80ec，無 TCP proxy），新加坡
+- **push main 自動部署**；Node 固定 22（package.json engines）
+- MONGODB_URI＝${{MongoDB.MONGO_URL}}；SESSION_SECRET 鑰匙圈 sales-buddy-railway-session-secret；Resend key sales-buddy-railway（限 casper77chen.com）
+- session 存記憶體：每次部署全員登出
+- 搬家開關：REDIRECT_TO（全站 308）、DISABLE_JOBS=1（不跑行事曆同步）
+- 部署後驗證：`curl -s -o /dev/null -w '%{http_code}' https://sales-buddy.casper77chen.com/auth/login` 應 200；`railway logs -s sales-buddy` 看到「MongoDB 已連線」與 [Calendar Sync]
+- 舊 Zeabur 服務 6a07db7bd64413c4c61e5869 保留到搬家第 6 階段（已設 REDIRECT_TO＋DISABLE_JOBS）
 
 ## Project Structure
 ```
@@ -50,5 +54,4 @@ public/     - CSS, JS, uploads
 
 ## 戰情室整合（2026-07-28）
 - 新增唯讀匯出 API（app.js 底部）：GET /api/export/clients、GET /api/export/visits?since=ISO，認證 `Authorization: Bearer $EXPORT_API_KEY`
-- 供「台灣牙科戰情室」（dentcrm-tw.zeabur.app）每日同步拉取；改 Client/Visit schema 時注意這兩支的欄位映射
-- 本日已把 git trigger 綁回（push main 自動部署，GraphQL updateGitTrigger）
+- 供「台灣牙科戰情室」（dentcrm.casper77chen.com）每日同步拉取；改 Client/Visit schema 時注意這兩支的欄位映射
