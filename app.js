@@ -9,6 +9,10 @@ const connectDB = require('./config/db');
 
 const app = express();
 
+// 搬家停寫開關：設 REDIRECT_TO 時全站 308 到新站同路徑，舊站不再寫入
+const REDIRECT_TO = (process.env.REDIRECT_TO || '').replace(/\/$/, '');
+if (REDIRECT_TO) app.use((req, res) => res.redirect(308, REDIRECT_TO + req.originalUrl));
+
 // 連線資料庫
 connectDB();
 

@@ -110,6 +110,8 @@ async function syncAllCalendars() {
 
 // 啟動定時同步（每 30 分鐘）
 function startCalendarSync() {
+  // DISABLE_JOBS=1 時不跑行事曆同步（搬家試搬／舊站停寫後用）
+  if (process.env.DISABLE_JOBS) { console.log('[Calendar Sync] DISABLE_JOBS，排程不啟動'); return; }
   cron.schedule('*/30 * * * *', () => {
     syncAllCalendars();
   });
